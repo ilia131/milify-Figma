@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { isDesignPath } from "@/features/figma/routes";
+import Setup from "@/utils/authsetup/Setup";
 
 import BottomNav from "@/shared/BottomNav/BottomNav";
 import MenuBar from "@/shared/MenuBar/MenuBar";
@@ -23,7 +25,13 @@ import LanguageSwitcher from "@/shared/LanguageSwitcher/LanguageSwitcher";
 
 import { useNavigationLoading } from "@/components/NavigationLoadingProvider/NavigationLoadingProvider";
 
-export default function RootClientLayout({
+export default function RootClientLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  if (isDesignPath(pathname)) return children;
+  return <><Setup /><LegacyClientLayout>{children}</LegacyClientLayout></>;
+}
+
+function LegacyClientLayout({
   children,
 }: {
   children: React.ReactNode;

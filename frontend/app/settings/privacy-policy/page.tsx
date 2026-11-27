@@ -1,6 +1,5 @@
 "use client";
 
-import { Vazirmatn } from "next/font/google";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -17,10 +16,6 @@ import {
   Wallet,
 } from "lucide-react";
 
-const vazirmatn = Vazirmatn({
-  subsets: ["arabic"],
-  display: "swap",
-});
 
 const sections = [
   {
@@ -65,7 +60,7 @@ export default function PrivacyPolicyPage() {
   return (
     <main
       dir="rtl"
-      className={`${vazirmatn.className} min-h-screen overflow-hidden bg-[#070707] px-4 pb-28 pt-4 text-white`}
+      className={`font-[var(--font-vazirmatn)] min-h-screen overflow-hidden bg-[#070707] px-4 pb-28 pt-4 text-white`}
     >
       <div className="mx-auto w-full max-w-[440px]">
         {/* HEADER */}

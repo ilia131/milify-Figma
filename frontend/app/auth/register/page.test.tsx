@@ -4,6 +4,7 @@ import { useAppDispatch } from "@/redux/hook";
 import { useLoginMutation, useRegisterMutation } from "@/redux/services/authApiSlice";
 import useSpotifyRouter from "@/hooks/authhooks/useSpotifyRouter";
 import { useToast } from "@/components/ToastProvider/ToastProvider";
+import { LanguageProvider } from "@/i18n/LanguageProvider";
 import RegisterPage from "./page";
 
 jest.mock("@/redux/hook");
@@ -42,7 +43,7 @@ afterEach(() => {
 });
 
 function submitRegistration() {
-  render(<RegisterPage />);
+  render(<LanguageProvider><RegisterPage /></LanguageProvider>);
   const fields = {
     "First name": "Ava",
     "Last name": "Example",

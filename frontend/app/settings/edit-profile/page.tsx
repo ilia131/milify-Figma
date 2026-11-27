@@ -3,7 +3,6 @@
 import { getApiError } from "@/utils/apiError";
 
 import { useEffect, useRef, useState } from "react";
-import { Vazirmatn } from "next/font/google";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -18,10 +17,6 @@ import {
   useUpdateMyProfileMutation,
 } from "@/redux/services/profileApiSlice";
 
-const vazirmatn = Vazirmatn({
-  subsets: ["arabic"],
-  display: "swap",
-});
 
 export default function SettingsPage() {
 
@@ -135,7 +130,7 @@ export default function SettingsPage() {
     return (
       <main
         dir="rtl"
-        className={`${vazirmatn.className} min-h-screen bg-[#0b0b0b] text-white`}
+        className={`font-[var(--font-vazirmatn)] min-h-screen bg-[#0b0b0b] text-white`}
       >
         <div className="mx-auto max-w-[440px] px-4 pt-6">
 
@@ -159,7 +154,7 @@ export default function SettingsPage() {
     return (
       <main
         dir="rtl"
-        className={`${vazirmatn.className} flex min-h-screen items-center justify-center bg-[#0b0b0b] px-5 text-white`}
+        className={`font-[var(--font-vazirmatn)] flex min-h-screen items-center justify-center bg-[#0b0b0b] px-5 text-white`}
       >
         خطا در دریافت اطلاعات پروفایل
       </main>
@@ -169,7 +164,7 @@ export default function SettingsPage() {
   return (
     <main
       dir="rtl"
-      className={`${vazirmatn.className} min-h-screen bg-[#0b0b0b] px-4 pb-28 pt-5 text-white`}
+      className={`font-[var(--font-vazirmatn)] min-h-screen bg-[#0b0b0b] px-4 pb-28 pt-5 text-white`}
     >
 
       <div className="mx-auto w-full max-w-[440px]">

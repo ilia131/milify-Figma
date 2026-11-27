@@ -14,13 +14,9 @@ import {
   AlertCircle,
 } from "lucide-react";
 
-import { Vazirmatn } from "next/font/google";
 
 import { useChangePasswordMutation } from "@/redux/services/profileApiSlice";
 
-const vazirmatn = Vazirmatn({
-  subsets: ["arabic"],
-});
 
 export default function SecurityPage() {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -87,7 +83,7 @@ export default function SecurityPage() {
   return (
     <main
       dir="rtl"
-      className={`${vazirmatn.className} min-h-screen bg-[#090909] text-white`}
+      className={`font-[var(--font-vazirmatn)] min-h-screen bg-[#090909] text-white`}
     >
       <div className="mx-auto min-h-screen w-full max-w-[440px] px-4 pb-10">
         {/* Header */}

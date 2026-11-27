@@ -8,6 +8,7 @@ import { useLoginMutation, useRegisterMutation } from "@/redux/services/authApiS
 import { useGetArtistsListQuery } from "@/redux/services/artistApislice";
 
 import useSpotifyRouter from "@/hooks/authhooks/useSpotifyRouter";
+import AuthBrandHeader from "@/components/Login/AuthBrandHeader";
 import { useToast } from "@/components/ToastProvider/ToastProvider";
 
 import { saveSession } from "@/hooks/authhooks/use-login";
@@ -203,8 +204,9 @@ export default function RegisterPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#121212] px-4 py-8 text-white">
-      <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-xl items-center">
+    <main className="min-h-screen bg-[#121212] text-white">
+      <AuthBrandHeader />
+      <div className="mx-auto flex min-h-[calc(100vh-90px)] w-full max-w-xl items-center px-4 py-8">
         <div className="w-full">
 
           {/* Header */}

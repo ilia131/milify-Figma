@@ -1,5 +1,4 @@
 "use client";
-import { Vazirmatn } from "next/font/google";
 import {
   X,
   Home,
@@ -62,10 +61,6 @@ const accountItems = [
   },
 ];
 
-const vazirmatn = Vazirmatn({
-  subsets: ["arabic"],
-  display: "swap",
-});
 const MenuBar = ({
   isOpen,
   onClose,
@@ -129,7 +124,7 @@ const MenuBar = ({
       {/* ================= MENU ================= */}
       <aside
   className={`
-    ${vazirmatn.className}
+    font-[var(--font-vazirmatn)]
 
     fixed
     top-0

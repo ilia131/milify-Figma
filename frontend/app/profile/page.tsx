@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Vazirmatn } from "next/font/google";
 import {
   ArrowLeft,
   Bell,
@@ -17,10 +16,6 @@ import {
 import { useGetMyProfileQuery } from "@/redux/services/profileApiSlice";
 import { useGetNotificationsQuery } from "@/redux/services/notificationsApi";
 
-const vazirmatn = Vazirmatn({
-  subsets: ["arabic"],
-  display: "swap",
-});
 
 export default function ProfilePage() {
   const {
@@ -96,7 +91,7 @@ export default function ProfilePage() {
   return (
     <main
       dir="rtl"
-      className={`min-h-screen bg-[#0b0b0b] px-4 pb-28 pt-5 text-white ${vazirmatn.className}`}
+      className={`min-h-screen bg-[#0b0b0b] px-4 pb-28 pt-5 text-white font-[var(--font-vazirmatn)]`}
     >
       <div className="mx-auto w-full max-w-[440px]">
 

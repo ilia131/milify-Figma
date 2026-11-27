@@ -3,7 +3,6 @@
 import ArtistHeroSection from "@/components/Artist/ArtistButtons/ArtistHeroSection";
 import ArtistContentSection from "@/components/Artist/ArtistButtons/ArtistContentSection";
 import Clips from "@/components/Artist/ArtistTabs/Clips/Clips";
-import { Vazirmatn } from "next/font/google";
 import { useParams } from "next/navigation";
 import {
   useArtistDetailQuery,
@@ -13,10 +12,6 @@ import {
 } from "@/redux/services/artistApislice";
 import type { Artist } from "@/redux/services/artistApislice";
 import { useAppSelector } from "@/redux/hook";
-const vazirmatn = Vazirmatn({
-  subsets: ["arabic"],
-  display: "swap",
-});
 const ArtistDetail = () => {
   const params = useParams<{ artistname: string }>();
 
@@ -330,7 +325,7 @@ const ArtistDetail = () => {
 
                   <div
                     className={`
-                      ${vazirmatn.className}
+                      font-[var(--font-vazirmatn)]
                       flex
                       items-center
                       justify-between
