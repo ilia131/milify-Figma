@@ -30,12 +30,21 @@ function destination(label: string, frame: string, name: string) {
   return rules.find(([pattern]) => pattern.test(name))?.[1];
 }
 
-export function DesignLayer({ layer, frame, interactive = true }: {
+export function DesignLayer({ layer, frame, interactive = true, hideSharedChrome = false }: {
   layer: Layer;
   frame: string;
   interactive?: boolean;
+  hideSharedChrome?: boolean;
 }) {
   const { id, role, children, css, text, vector, name, x, y, w, h } = layer;
+  const hiddenChromeNames = new Set([
+    "Header",
+    "Nav",
+    "Aside",
+    "Aside - PersistentRightSidebar",
+    "Footer - FixedBottomAudioPlayer",
+  ]);
+  if (hideSharedChrome && hiddenChromeNames.has(name)) return null;
   const action = interactive && (role === "link" || role === "button" || role === "input");
   const props = {
     "data-layer": id,
@@ -50,7 +59,7 @@ export function DesignLayer({ layer, frame, interactive = true }: {
     </svg>
   );
   const content = children?.map((child) => (
-    <DesignLayer key={child.id} layer={child} frame={frame} interactive={interactive && !action} />
+    <DesignLayer key={child.id} layer={child} frame={frame} interactive={interactive && !action} hideSharedChrome={hideSharedChrome} />
   ));
   if (action) {
     const description = name.split(" - ")[1];

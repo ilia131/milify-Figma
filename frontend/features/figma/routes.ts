@@ -3,6 +3,23 @@ import index from "./index.json";
 export const frames = index;
 export const designIndex = "/design";
 
+export const primaryShellFrames = new Set([
+  "shorts", "top-charts", "library", "shorts-player", "artist",
+  "artist-tracks", "explore", "artist-shorts", "recently-played",
+  "categories", "categories-alt", "moods", "notifications", "profile",
+  "security", "stream-quality", "trends", "premium", "popular-artists",
+  "devices", "product", "invoices", "home", "album", "orders", "live",
+  "store", "subscription",
+  "artist-about", "playlist", "notification-settings", "fan-club",
+  "header-notifications", "security-logs", "now-playing", "account-menu",
+  "checkout", "cart", "now-playing-mobile-overlay", "now-playing-mobile-lyrics",
+  "explore-mobile", "home-mobile", "shorts-mobile",
+]);
+
+export function usesPrimaryShell(slug: string) {
+  return primaryShellFrames.has(slug);
+}
+
 export const currentPageDesigns: Record<string, string> = {
   "/": "home",
   "/home": "home",

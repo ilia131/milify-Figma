@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { notFound } from "next/navigation";
 import { DesignLayer, type Layer } from "./DesignLayer";
 import { DesignViewport } from "./DesignViewport";
-import { frames } from "./routes";
+import { frames, usesPrimaryShell } from "./routes";
+import MilifyMainLayout from "@/features/layout/MilifyMainLayout";
 import "./scene.css";
 
 const mobileFrames: Record<string, string> = {
@@ -25,9 +26,11 @@ export default async function DesignPage({ slug }: { slug: string }) {
     loadFrame(slug),
     mobile && loadFrame(mobile.slug),
   ]);
-  return <DesignViewport width={frame.width} height={frame.height}
+  const sharedShell = usesPrimaryShell(slug);
+  const viewport = <DesignViewport sharedShell={sharedShell} width={frame.width} height={frame.height}
     mobileWidth={mobile?.width} mobileHeight={mobile?.height}
-    mobile={mobileLayer && mobile && <DesignLayer layer={mobileLayer} frame={mobile.slug} />}>
-    <DesignLayer layer={desktopLayer} frame={slug} />
+    mobile={mobileLayer && mobile && <DesignLayer layer={mobileLayer} frame={mobile.slug} hideSharedChrome={sharedShell} />}>
+    <DesignLayer layer={desktopLayer} frame={slug} hideSharedChrome={sharedShell} />
   </DesignViewport>;
+  return sharedShell ? <MilifyMainLayout>{viewport}</MilifyMainLayout> : viewport;
 }

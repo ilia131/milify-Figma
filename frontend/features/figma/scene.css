@@ -3,6 +3,10 @@
   width: 100%;
   background: #131313;
 }
+.figma-viewport--shell {
+  min-height: calc(100dvh - 64px);
+  overflow-x: hidden;
+}
 .figma-scroll {
   max-width: 100%;
   overflow: auto;
@@ -19,6 +23,9 @@
   transform-origin: top left;
   isolation: isolate;
   direction: ltr;
+}
+.figma-scene--shared-shell {
+  top: -64px;
 }
 .figma-layer {
   position: absolute;
@@ -43,9 +50,13 @@
   box-shadow: inset 0 0 0 1px #6ce450;
 }
 .figma-text {
+  height: auto !important;
+  min-height: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  word-break: normal;
   unicode-bidi: plaintext;
+  font-family: var(--font-vazirmatn), sans-serif !important;
 }
 .figma-input {
   position: absolute;

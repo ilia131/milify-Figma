@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, MouseEvent, ReactNode } from "react";
 
-export function DesignViewport({ children, mobile, width, height, mobileWidth, mobileHeight }: {
+export function DesignViewport({ children, mobile, width, height, mobileWidth, mobileHeight, sharedShell = false }: {
   children: ReactNode;
   mobile?: ReactNode;
   width: number;
   height: number;
   mobileWidth?: number;
   mobileHeight?: number;
+  sharedShell?: boolean;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const [available, setAvailable] = useState(width);
@@ -29,6 +30,7 @@ export function DesignViewport({ children, mobile, width, height, mobileWidth, m
   }, [status]);
 
   const useMobile = Boolean(mobile && mobileWidth && mobileHeight && available < 768);
+  const shell = sharedShell;
   const sceneWidth = useMobile ? mobileWidth! : width;
   const sceneHeight = useMobile ? mobileHeight! : height;
   const scale = zoom ? 1 : Math.min(1, available / sceneWidth);
@@ -46,14 +48,14 @@ export function DesignViewport({ children, mobile, width, height, mobileWidth, m
     setStatus(`${label} · پیش‌نمایش`);
   }
 
-  return <main ref={viewport} dir="rtl" className="figma-viewport" onClick={handleAction}>
+  return <main ref={viewport} dir="rtl" className={`figma-viewport ${shell ? "figma-viewport--shell" : ""}`} onClick={handleAction}>
     <div className="figma-scroll" dir="ltr">
       <div className="figma-scaled" style={{ width: sceneWidth * scale, height: sceneHeight * scale }}>
-        <div className="figma-scene" style={{
+        <div style={{
           width: sceneWidth,
           height: sceneHeight,
           "--scene-scale": scale,
-        } as CSSProperties}>
+        } as CSSProperties} className={shell ? "figma-scene figma-scene--shared-shell" : "figma-scene"}>
           {useMobile ? mobile : children}
         </div>
       </div>

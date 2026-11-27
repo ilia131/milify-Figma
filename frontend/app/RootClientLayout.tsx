@@ -27,8 +27,18 @@ import { useNavigationLoading } from "@/components/NavigationLoadingProvider/Nav
 
 export default function RootClientLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  if (isDesignPath(pathname)) return children;
+  if (isDesignPath(pathname)) return <DesignExperience>{children}</DesignExperience>;
   return <><Setup /><LegacyClientLayout>{children}</LegacyClientLayout></>;
+}
+
+function DesignExperience({ children }: { children: React.ReactNode }) {
+  const hasSong = useAppSelector((state) => state.player.queue.length > 0);
+  return (
+    <PlayerUIProvider>
+      {children}
+      {hasSong && <MusicPlayerProvider />}
+    </PlayerUIProvider>
+  );
 }
 
 function LegacyClientLayout({
