@@ -1,7 +1,9 @@
+import LoginForm from "@/components/Login/LoginForm";
+import RegisterForm from "@/app/auth/register/page";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { destinations, frameDestinations } from "./mock-navigation";
-import { designHref } from "./routes";
+import { frameHref } from "./routes";
 
 type Shape = [path: string, fill: string, rule: "evenodd" | "nonzero"];
 
@@ -52,7 +54,31 @@ export function DesignLayer({ layer, frame, interactive = true, hideSharedChrome
     className: text !== undefined ? "figma-layer figma-text" : "figma-layer",
     style: { left: x, top: y, width: w, height: h, ...css },
   };
-  if (text !== undefined) return <span {...props} dir="auto">{text}</span>;
+  if (frame === "login" && name === "Right / Central Glassmorphic Authentication Card") {
+    return <section {...props} dir="rtl" style={{ ...props.style, padding: 40, overflowY: "auto" }}>
+      <h1>ورود به میلی‌فای</h1>
+      <LoginForm />
+    </section>;
+  }
+  if (frame === "register" && name === "RIGHT COLUMN (Comprehensive Registration Form)") {
+    return <section {...props} dir="rtl" style={{ ...props.style, overflowY: "auto" }}>
+      <RegisterForm />
+    </section>;
+  }
+  if (text !== undefined) {
+    const fontSize = Number(css?.fontSize) || 14;
+    const sourceLineHeight = css?.lineHeight;
+    const lineHeight = typeof sourceLineHeight === "string"
+      ? sourceLineHeight.endsWith("%")
+        ? fontSize * Number.parseFloat(sourceLineHeight) / 100
+        : Number.parseFloat(sourceLineHeight) || fontSize * 1.35
+      : typeof sourceLineHeight === "number"
+        ? sourceLineHeight * fontSize
+        : fontSize * 1.35;
+    const maxLines = Math.max(1, Math.floor(h / lineHeight + 0.05));
+    return <span {...props} data-base-font-size={fontSize} data-base-line-height={lineHeight}
+      data-max-lines={maxLines} dir="auto">{text}</span>;
+  }
   if (vector?.length) return (
     <svg {...props} aria-hidden="true" focusable="false">
       {vector.map(([d, fill, rule], index) => <path key={index} d={d} fill={fill} fillRule={rule} />)}
@@ -74,7 +100,7 @@ export function DesignLayer({ layer, frame, interactive = true, hideSharedChrome
     }
     const target = destination(label, frame, name);
     if (target && target !== frame) {
-      return <Link {...props} aria-label={label} href={designHref(target)} prefetch={false}>{content}</Link>;
+      return <Link {...props} aria-label={label} href={frameHref(target)} prefetch={false}>{content}</Link>;
     }
     return <button {...props} type="button" aria-label={label} data-mock-action={label}>{content}</button>;
   }

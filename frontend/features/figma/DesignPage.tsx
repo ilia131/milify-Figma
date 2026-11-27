@@ -1,11 +1,31 @@
+import LiveMusicFrames from "./LiveMusicFrames";
+import CatalogFrame from "./CatalogFrame";
+import EntityFrame from "./EntityFrame";
+import { Suspense } from "react";
+import ExploreCatalog from "@/features/explore/ExploreCatalog";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { DesignLayer, type Layer } from "./DesignLayer";
 import { DesignViewport } from "./DesignViewport";
 import { frames, usesPrimaryShell } from "./routes";
 import MilifyMainLayout from "@/features/layout/MilifyMainLayout";
 import "./scene.css";
+
+const functionalRoutes: Record<string, string> = {
+  library: "/library",
+  notifications: "/notifications",
+  "header-notifications": "/notifications",
+  profile: "/profile",
+  security: "/settings/change-password",
+  "account-menu": "/settings",
+  trends: "/trending",
+  "recently-played": "/recently-played",
+  subscription: "/browse/trackpacks",
+  premium: "/browse/trackpacks",
+  shorts: "/shorts",
+  "shorts-mobile": "/shorts",
+};
 
 const mobileFrames: Record<string, string> = {
   explore: "explore-mobile",
@@ -21,6 +41,17 @@ async function loadFrame(slug: string) {
 export default async function DesignPage({ slug }: { slug: string }) {
   const frame = frames.find((item) => item.slug === slug);
   if (!frame) notFound();
+  if (["home", "home-mobile", "top-charts", "moods", "artist-about", "artist-tracks", "artist-shorts", "shorts-player"].includes(slug)) {
+    return <MilifyMainLayout><Suspense fallback={<p role="status">در حال بارگیری…</p>}><LiveMusicFrames slug={slug} /></Suspense></MilifyMainLayout>;
+  }
+  if (["categories", "categories-alt", "popular-artists"].includes(slug)) {
+    return <MilifyMainLayout><CatalogFrame artists={slug === "popular-artists"} /></MilifyMainLayout>;
+  }
+  if (["artist", "album", "now-playing", "now-playing-mobile-overlay", "now-playing-mobile-lyrics", "playlist"].includes(slug)) {
+    return <MilifyMainLayout><Suspense fallback={<p role="status">در حال بارگیری…</p>}><EntityFrame slug={slug} /></Suspense></MilifyMainLayout>;
+  }
+  if (functionalRoutes[slug]) redirect(functionalRoutes[slug]);
+  if (slug === "explore" || slug === "explore-mobile") return <MilifyMainLayout><Suspense fallback={<p>در حال دریافت…</p>}><ExploreCatalog /></Suspense></MilifyMainLayout>;
   const mobile = frames.find((item) => item.slug === mobileFrames[slug]);
   const [desktopLayer, mobileLayer] = await Promise.all([
     loadFrame(slug),

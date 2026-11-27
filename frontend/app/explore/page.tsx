@@ -1,38 +1,6 @@
-"use client";
-
-import { useState } from "react";
-import ExploreGrid from "@/features/explore/ui/explore-grid";
-import ReelsViewer from "@/features/explore/ui/reels-viewer";
-import { useAppDispatch } from "@/redux/hook";
-import { setVideoPlaying} from "@/redux/features/playerSlice";
-import { Shorts } from "@/redux/services/artistApislice";
-
-
+import { Suspense } from "react";
+import ExploreCatalog from "@/features/explore/ExploreCatalog";
 
 export default function ExplorePage() {
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const [videos, setVideos] = useState<Shorts[]>([]);
-  
-  const dispatch = useAppDispatch()
-  return (
-    <main>
-      <ExploreGrid
-        onOpen={(index, allVideos) => {
-          setVideos(allVideos);
-          dispatch(setVideoPlaying());
-          setActiveIndex(index);
-        }}
-      />
-
-      {activeIndex !== null && (
-        <ReelsViewer
-          videos={videos}
-          startIndex={activeIndex}
-          onClose={() => {
-            setActiveIndex(null);
-          }}
-        />
-      )}
-    </main>
-  );
+  return <Suspense fallback={<p role="status">در حال دریافت…</p>}><ExploreCatalog /></Suspense>;
 }

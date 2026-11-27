@@ -57,6 +57,8 @@
   word-break: normal;
   unicode-bidi: plaintext;
   font-family: var(--font-vazirmatn), sans-serif !important;
+  font-size: var(--figma-fitted-font-size, inherit) !important;
+  line-height: var(--figma-fitted-line-height, inherit) !important;
 }
 .figma-input {
   position: absolute;

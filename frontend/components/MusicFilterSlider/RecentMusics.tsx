@@ -3,7 +3,6 @@ import LikedSongCard from "./LikedSongCard"
 import { useRouter } from "next/navigation"
 import { Playlist, useGetUserPlaylistsQuery } from "@/redux/services/playlistApiSlice"
 import { useGetRecentlyPlayedQuery } from "@/redux/services/songApiSlice"
-import { Song } from "@/redux/features/playerSlice"
 
 
 
@@ -15,19 +14,19 @@ const RecentMusics = () => {
   if (!playlists || !recents) return null
 
   const combined = [
-    ...recents.slice(0,3).map((item: { song: Song } , i : number) => ({
+    ...recents.slice(0,3).map((item) => ({
       name: item.song.title,
-      desc: item.song.artistname,
+      desc: item.song.artistname ?? "",
       pic: item.song.image_url,
-      type: "song",
+      type: "song" as const,
       song: item.song
     })),
   
     ...playlists.map((pl: Playlist) => ({
       name: pl.name,
       desc: `Playlist · ${pl.tracks_count} songs`,
-      pic: pl.tracks?.[0]?.song?.image_url || images.musiclogo,
-      type: "playlist",
+      pic: pl.tracks?.[0]?.song?.image_url || images.musiclogo.src,
+      type: "playlist" as const,
       unique_id: pl.unique_id
     }))
   ]

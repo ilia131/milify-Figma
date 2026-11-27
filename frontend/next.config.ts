@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
     "/design/[frame]": ["./features/figma/frames/*.json"],
   },
 
+  async redirects() {
+    return [{ source: "/subscription", destination: "/browse/trackpacks", permanent: false }];
+  },
+
   async rewrites() {
     return {
       beforeFiles: Object.entries(currentPageDesigns).map(([source, frame]) => ({

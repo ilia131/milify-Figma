@@ -19,7 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { designHref } from "@/features/figma/routes";
+import { designHref, frameHref, integratedFrame } from "@/features/figma/routes";
 import "./milify-main-layout.css";
 
 const navigation = [
@@ -35,7 +35,7 @@ const navigation = [
 
 function LogoLockup({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href={designHref("home")} className={`milify-brand ${compact ? "milify-brand--compact" : ""}`}>
+    <Link href={frameHref("home")} className={`milify-brand ${compact ? "milify-brand--compact" : ""}`}>
       <span className="milify-brand__mark">
         <Image src="/Icons/milify-192.png" alt="" width={36} height={36} priority />
       </span>
@@ -61,8 +61,8 @@ function PrimarySidebar({ collapsed, onNavigate }: { collapsed?: boolean; onNavi
       </div>
       <nav className="milify-navigation">
         {navigation.map(({ label, frame, icon: Icon }) => {
-          const href = frame ? designHref(frame) : undefined;
-          const active = Boolean(href && (pathname === href || pathname === designHref(`${frame}-mobile`)));
+          const href = frame ? frameHref(frame) : undefined;
+          const active = Boolean(href && (pathname === href || integratedFrame(pathname) === frame || pathname === designHref(frame!) || pathname === designHref(`${frame}-mobile`)));
           const className = `milify-navigation__item ${active ? "is-active" : ""} ${!href ? "is-unavailable" : ""}`;
           const contents = <><Icon size={20} strokeWidth={1.8} /><span>{label}</span></>;
           return href
@@ -87,7 +87,7 @@ export default function MilifyMainLayout({ children }: { children: ReactNode }) 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = query.trim();
-    router.push(value ? `${designHref("explore")}?q=${encodeURIComponent(value)}` : designHref("explore"));
+    router.push(value ? `${frameHref("explore")}?q=${encodeURIComponent(value)}` : frameHref("explore"));
   }
 
   return (
@@ -110,8 +110,8 @@ export default function MilifyMainLayout({ children }: { children: ReactNode }) 
           {query && <button type="button" aria-label="پاک‌کردن جست‌وجو" onClick={() => setQuery("")}><X size={16} /></button>}
         </form>
         <div className="milify-header__actions">
-          <Link href={designHref("header-notifications")} className="milify-icon-button" aria-label="اعلان‌ها"><Bell size={20} /><i /></Link>
-          <Link href={designHref("profile")} className="milify-profile-link"><span className="milify-avatar"><UserRound size={18} /></span><span>پروفایل</span></Link>
+          <Link href={frameHref("header-notifications")} className="milify-icon-button" aria-label="اعلان‌ها"><Bell size={20} /><i /></Link>
+          <Link href={frameHref("profile")} className="milify-profile-link"><span className="milify-avatar"><UserRound size={18} /></span><span>پروفایل</span></Link>
         </div>
       </header>
       <main className="milify-main">{children}</main>

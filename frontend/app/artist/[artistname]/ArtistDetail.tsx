@@ -12,13 +12,13 @@ import {
 } from "@/redux/services/artistApislice";
 import type { Artist } from "@/redux/services/artistApislice";
 import { useAppSelector } from "@/redux/hook";
-const ArtistDetail = () => {
+const ArtistDetail = ({ name }: { name?: string } = {}) => {
   const params = useParams<{ artistname: string }>();
 
-  const artistname = params.artistname;
+  const artistname = name ? encodeURIComponent(name) : params.artistname;
 
-  const artistname2 = params.artistname
-    ? decodeURIComponent(params.artistname)
+  const artistname2 = artistname
+    ? (name ?? decodeURIComponent(artistname))
     : "";
 
   const activeTab = useAppSelector(

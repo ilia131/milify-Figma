@@ -40,7 +40,7 @@ function getProxyImageUrl(imageUrl: string): string {
    COMPONENT
    ========================================================= */
 
-export default function TrackDetail() {
+export default function TrackDetail({ id }: { id?: string } = {}) {
   const dispatch = useAppDispatch();
   const params = useParams();
   const router = useRouter();
@@ -57,9 +57,7 @@ export default function TrackDetail() {
     );
   };
   const uniqueId =
-    typeof params?.unique_id === "string"
-      ? params.unique_id
-      : "";
+    id ?? (typeof params?.unique_id === "string" ? params.unique_id : "");
 
   const {
     data: song,

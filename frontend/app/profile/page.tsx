@@ -514,7 +514,7 @@ export default function ProfilePage() {
 
           <div className="mb-3 px-1">
             <h3 className="text-sm font-semibold">
-              کیف پول
+              <Link href="/wallet">کیف پول</Link>
             </h3>
           </div>
 

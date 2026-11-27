@@ -20,6 +20,10 @@ export interface Advertisement {
 
 export const adsApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
+    getActiveAds: builder.query<Advertisement[], void>({
+      query: () => "ads/advertisements/",
+    }),
+
     getPlayerAds: builder.query<Advertisement[], void>({
       query: () => ({
         url: "ads/advertisements/?placement=PLAYER",
@@ -78,6 +82,7 @@ export const adsApi = apiSlice.injectEndpoints({
 
 export const {
   useGetPlayerAdsQuery,
+  useGetActiveAdsQuery,
   useRegisterAdImpressionMutation,
   useRegisterAdClickMutation,
 } = adsApi;

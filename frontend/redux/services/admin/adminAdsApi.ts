@@ -1,21 +1,5 @@
 import { apiSlice } from "../apiSlice";
 
-/* =========================================================
-   ADMIN TOKEN
-========================================================= */
-
-const getAdminToken = () => {
-  if (typeof window === "undefined") {
-    return "";
-  }
-
-  return localStorage.getItem("admin_access") || "";
-};
-
-/* =========================================================
-   TYPES
-========================================================= */
-
 export interface Advertisement {
   id: string;
 
@@ -205,7 +189,7 @@ export const adminAdsApi = apiSlice.injectEndpoints({
        GET ADMIN ADS
     ===================================================== */
 
-    getAdminAds: builder.query< PaginatedAds, AdminAdsQueryParams >({ query: (params) => { const { page = 1, search = "", ad_type = "", placement = "", pricing_model = "", is_active = "", campaign = "", } = params; const queryParams = new URLSearchParams(); queryParams.set( "page", String(page) ); if (search.trim()) { queryParams.set( "search", search.trim() ); } if (ad_type) { queryParams.set( "ad_type", ad_type ); } if (placement) { queryParams.set( "placement", placement ); } if (pricing_model) { queryParams.set( "pricing_model", pricing_model ); } if (is_active) { queryParams.set( "is_active", is_active ); } if (campaign) { queryParams.set( "campaign", campaign ); } return { url: `ads/access/ads/?${queryParams.toString()}`, method: "GET", headers: { Authorization: `Bearer ${getAdminToken()}`, }, }; }, providesTags: (result) => [ { type: "AdminAds", id: "LIST", }, ...(result?.results ?? []).map( (ad) => ({ type: "AdminAds" as const, id: ad.id, }) ), ], }),
+    getAdminAds: builder.query< PaginatedAds, AdminAdsQueryParams >({ query: (params) => { const { page = 1, search = "", ad_type = "", placement = "", pricing_model = "", is_active = "", campaign = "", } = params; const queryParams = new URLSearchParams(); queryParams.set( "page", String(page) ); if (search.trim()) { queryParams.set( "search", search.trim() ); } if (ad_type) { queryParams.set( "ad_type", ad_type ); } if (placement) { queryParams.set( "placement", placement ); } if (pricing_model) { queryParams.set( "pricing_model", pricing_model ); } if (is_active) { queryParams.set( "is_active", is_active ); } if (campaign) { queryParams.set( "campaign", campaign ); } return { url: `ads/access/ads/?${queryParams.toString()}`, method: "GET",  }; }, providesTags: (result) => [ { type: "AdminAds", id: "LIST", }, ...(result?.results ?? []).map( (ad) => ({ type: "AdminAds" as const, id: ad.id, }) ), ], }),
 
     /* =====================================================
        GET SINGLE AD + STATS
@@ -219,9 +203,7 @@ export const adminAdsApi = apiSlice.injectEndpoints({
         url: `ads/access/ads/${id}/stats/`,
         method: "GET",
 
-        headers: {
-          Authorization: `Bearer ${getAdminToken()}`,
-        },
+
       }),
 
       providesTags: (
@@ -249,9 +231,7 @@ export const adminAdsApi = apiSlice.injectEndpoints({
         method: "POST",
         body,
 
-        headers: {
-          Authorization: `Bearer ${getAdminToken()}`,
-        },
+
       }),
 
       invalidatesTags: [
@@ -281,9 +261,7 @@ export const adminAdsApi = apiSlice.injectEndpoints({
         method: "PATCH",
         body,
 
-        headers: {
-          Authorization: `Bearer ${getAdminToken()}`,
-        },
+
       }),
 
       invalidatesTags: (
@@ -315,9 +293,7 @@ export const adminAdsApi = apiSlice.injectEndpoints({
         url: `ads/access/ads/${id}/`,
         method: "DELETE",
 
-        headers: {
-          Authorization: `Bearer ${getAdminToken()}`,
-        },
+
       }),
 
       invalidatesTags: (
@@ -349,9 +325,7 @@ export const adminAdsApi = apiSlice.injectEndpoints({
         url: "ads/campaigns/",
         method: "GET",
 
-        headers: {
-          Authorization: `Bearer ${getAdminToken()}`,
-        },
+
       }),
 
       providesTags: [
