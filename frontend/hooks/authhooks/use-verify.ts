@@ -1,78 +1,35 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-
-import {
-  useAppDispatch,
-  useAppSelector,
-} from "@/redux/hook";
-
-import {
-  setAuth,
-  finishInitialLoad,
-  logout,
-} from "@/redux/features/authSlice";
-
-import { useVerifyMutation } from "@/redux/services/authApiSlice";
+import { useEffect } from "react";
+import { useAppDispatch, useAppSelector } from "@/redux/hook";
+import { setAuth, finishInitialLoad, restoreCookieSession } from "@/redux/features/authSlice";
+import { useLazyGetMyProfileQuery } from "@/redux/services/profileApiSlice";
 
 export default function useVerify() {
   const dispatch = useAppDispatch();
-  const [verify] = useVerifyMutation();
-
-  const { isAuthenticated, initialLoadFinished } =
-    useAppSelector((state) => state.auth);
-
-  const hasVerified = useRef(false);
+  const [loadProfile] = useLazyGetMyProfileQuery();
+  const { isAuthenticated, initialLoadFinished } = useAppSelector(state => state.auth);
 
   useEffect(() => {
-    if (
-      hasVerified.current ||
-      isAuthenticated ||
-      initialLoadFinished
-    ) {
+    if (initialLoadFinished) return;
+    if (isAuthenticated) {
+      dispatch(finishInitialLoad());
       return;
     }
 
-    hasVerified.current = true;
     let cancelled = false;
+    void loadProfile().unwrap().then(() => {
+      if (cancelled) return;
+      const access = localStorage.getItem("access");
+      const refresh = localStorage.getItem("refresh");
+      if (access && refresh) dispatch(setAuth({ access, refresh }));
+      else dispatch(restoreCookieSession());
+    }).catch(() => {
+      // Protected pages use the same API status and can retry after sign-in.
+    }).finally(() => {
+      if (!cancelled) dispatch(finishInitialLoad());
+    });
 
-    const access = localStorage.getItem("access");
-    const refresh = localStorage.getItem("refresh");
-
-    if (!access || !refresh) {
-      dispatch(finishInitialLoad());
-      return () => {
-        cancelled = true;
-      };
-    }
-
-    const runVerify = async () => {
-      try {
-        await verify({ token: access }).unwrap();
-
-        if (cancelled) return;
-
-        dispatch(setAuth({ access, refresh }));
-      } catch {
-        if (cancelled) return;
-
-        dispatch(logout());
-      } finally {
-        if (!cancelled) {
-          dispatch(finishInitialLoad());
-        }
-      }
-    };
-
-    void runVerify();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    dispatch,
-    verify,
-    isAuthenticated,
-    initialLoadFinished,
-  ]);
+    return () => { cancelled = true; };
+  }, [dispatch, loadProfile, isAuthenticated, initialLoadFinished]);
 }

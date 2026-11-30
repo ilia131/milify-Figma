@@ -1,382 +1,87 @@
 "use client";
 
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { useAppSelector } from "@/redux/hook";
+import {
+  type SubscriptionPlan, useGetMySubscriptionQuery, useGetSubscriptionPlansQuery, usePurchaseSubscriptionMutation,
+} from "@/redux/services/subscriptionApiSlice";
+import {
+  openMusicCheckout, useGetMusicPaymentAvailabilityQuery, useStartMusicPaymentMutation,
+} from "@/redux/services/musicPaymentsApi";
 import { getApiError } from "@/utils/apiError";
 
-import { Loader2 } from "lucide-react";
-import { toast } from "sonner";
+export default function Trackpacks() {
+  const { isAuthenticated, initialLoadFinished } = useAppSelector(state => state.auth);
+  const plans = useGetSubscriptionPlansQuery();
+  const membership = useGetMySubscriptionQuery(undefined, { skip: !isAuthenticated });
+  const gateway = useGetMusicPaymentAvailabilityQuery();
+  const [purchase, wallet] = usePurchaseSubscriptionMutation();
+  const [start, bank] = useStartMusicPaymentMutation();
+  const keys = useRef(new Map<string, string>());
+  const busy = useRef(false);
+  const [message, setMessage] = useState("");
 
-import {
-  useGetSubscriptionPlansQuery,
-  useGetMySubscriptionQuery,
-  usePurchaseSubscriptionMutation,
-} from "@/redux/services/subscriptionApiSlice";
-
-const Trackpacks = () => {
-  // --------------------------------
-  // Subscription
-  // --------------------------------
-
-  const {
-    data: subscriptionData,
-    isLoading: isSubscriptionLoading,
-    isError: isSubscriptionError,
-  } = useGetMySubscriptionQuery();
-
-  // --------------------------------
-  // Plans
-  // --------------------------------
-
-  const {
-    data: plans,
-    isLoading: isPlansLoading,
-    isError: isPlansError,
-  } = useGetSubscriptionPlansQuery();
-
-  // --------------------------------
-  // Purchase
-  // --------------------------------
-
-  const [
-    purchaseSubscription,
-    {
-      isLoading: isPurchasing,
-    },
-  ] = usePurchaseSubscriptionMutation();
-
-  // --------------------------------
-  // Current plan
-  // --------------------------------
-
-  const premiumPlan = plans?.[0];
-
-  // --------------------------------
-  // Purchase handler
-  // --------------------------------
-
-  const handlePurchase = async () => {
-    if (!premiumPlan) {
-      toast.error("Premium plan is not available.");
-      return;
-    }
-
+  async function pay(plan: SubscriptionPlan, method: "wallet" | "bank") {
+    if (busy.current) return;
+    const purpose = plan.listening_capacity === null ? "VIP_SUBSCRIPTION"
+      : plan.listening_capacity === 2 ? "DUO_SUBSCRIPTION"
+      : plan.listening_capacity === 6 ? "FAMILY_SUBSCRIPTION" : null;
+    if (!purpose) return;
+    busy.current = true;
+    setMessage("");
     try {
-      const result =
-        await purchaseSubscription({
-          plan_id: premiumPlan.id,
-        }).unwrap();
-
-      toast.success(
-        "Purchase successful!",
-        {
-          description:
-            "Welcome to Milify Premium.",
-        }
-      );
-
-      ;
+      if (method === "wallet") {
+        const result = await purchase({ plan_id: plan.id }).unwrap();
+        setMessage(result.status === "success" ? "اشتراک فعال شد." : "درخواست در انتظار پرداخت است.");
+      } else {
+        const request_key = keys.current.get(plan.id) ?? crypto.randomUUID();
+        keys.current.set(plan.id, request_key);
+        const result = await start({ purpose, request_key, plan_id: plan.id }).unwrap();
+        if (result.checkout) openMusicCheckout(result.checkout);
+        else setMessage("برای پیگیری، سابقهٔ پرداخت را باز کنید.");
+      }
     } catch (error) {
-      const message =
-        getApiError(error, "Insufficient balance.", ["message"]);
-
-      toast.error(message);
+      setMessage(getApiError(error, "پرداخت انجام نشد. دوباره تلاش کنید."));
+    } finally {
+      busy.current = false;
     }
-  };
-
-  // --------------------------------
-  // Loading
-  // --------------------------------
-
-  if (
-    isPlansLoading ||
-    isSubscriptionLoading
-  ) {
-    return (
-      <main className="min-h-screen text-white px-6 py-24">
-        <div className="max-w-xl mx-auto flex justify-center">
-          <Loader2
-            className="animate-spin"
-            size={28}
-          />
-        </div>
-      </main>
-    );
   }
 
-  // --------------------------------
-  // Error
-  // --------------------------------
-
-  if (
-    isPlansError ||
-    isSubscriptionError
-  ) {
-    return (
-      <main className="min-h-screen text-white px-6 py-24">
-        <div className="max-w-xl mx-auto text-center">
-          <p className="text-red-400">
-            Failed to load subscription information.
-          </p>
+  const memberships = membership.data?.subscriptions ?? (membership.data?.subscription ? [membership.data.subscription] : []);
+  return <main dir="rtl" className="min-h-screen px-4 py-16 pb-36 text-white">
+    <div className="mx-auto max-w-xl space-y-8">
+      <header className="text-center">
+        <h1 className="text-4xl font-extrabold">اشتراک میلی‌فای</h1>
+        <nav className="mt-4 flex flex-wrap justify-center gap-4 text-sm">
+          <Link href="/wallet">کیف پول</Link>
+          <Link href="/payments/result">سابقهٔ پرداخت</Link>
+          <Link href="/listening-rooms">اتاق‌های شنیدن گروهی</Link>
+        </nav>
+      </header>
+      {plans.isLoading && <p role="status">در حال دریافت پلن‌ها…</p>}
+      {plans.isError && <button onClick={() => plans.refetch()}>دریافت پلن‌ها ناموفق بود. تلاش دوباره</button>}
+      {plans.data?.length === 0 && <p>پلن فعالی وجود ندارد.</p>}
+      {membership.isError && <button onClick={() => membership.refetch()}>تلاش دوباره برای دریافت وضعیت اشتراک</button>}
+      {memberships.map(item => <section key={item.id} className="rounded-2xl border border-green-500/20 bg-green-500/5 p-4">
+        <h2>{item.plan.name}</h2>
+        <p>{item.is_active ? "فعال" : item.status === "PENDING" ? "در انتظار پرداخت" : "غیرفعال"}</p>
+        {item.expires_at && <p>پایان اعتبار {new Date(item.expires_at).toLocaleDateString("fa-IR")}</p>}
+      </section>)}
+      {plans.data?.map(plan => <article key={plan.id} className="rounded-3xl bg-gradient-to-br from-green-400 via-emerald-500 to-green-700 p-0.5">
+        <div className="space-y-4 rounded-3xl bg-neutral-950 p-5">
+          <h2 className="text-xl font-bold">{plan.name}</h2>
+          <p>{Number(plan.price).toLocaleString("fa-IR")} تومان · {plan.duration_days.toLocaleString("fa-IR")} روز · {(plan.listening_capacity ?? 1).toLocaleString("fa-IR")} نفر</p>
+          {plan.description && <p>{plan.description}</p>}
+          {isAuthenticated ? <div className="flex flex-wrap gap-3">
+            {plan.listening_capacity === null && <button disabled={wallet.isLoading || bank.isLoading} className="rounded-full border px-4 py-2 disabled:opacity-50" onClick={() => pay(plan, "wallet")}>خرید با کیف پول</button>}
+            {gateway.data?.enabled && <button disabled={wallet.isLoading || bank.isLoading} className="rounded-full bg-green-500 px-4 py-2 text-black disabled:opacity-50" onClick={() => pay(plan, "bank")}>پرداخت با زیبال</button>}
+          </div> : initialLoadFinished && <Link href="/auth/login" className="underline">ورود برای خرید</Link>}
         </div>
-      </main>
-    );
-  }
-
-  // --------------------------------
-  // Active subscription
-  // --------------------------------
-
-  if (
-    subscriptionData?.has_subscription &&
-    subscriptionData.subscription
-  ) {
-    const subscription =
-      subscriptionData.subscription;
-
-    return (
-      <main
-        lang="en-US"
-        dir="ltr"
-        className="min-h-screen text-white px-6 py-24 pb-30"
-      >
-        <div className="max-w-xl mx-auto">
-
-          <div className="text-center mb-14">
-            <h1 className="text-4xl font-extrabold tracking-tight">
-              Milify Premium
-            </h1>
-
-            <p className="text-neutral-400 mt-4">
-              Better music. Better experience.
-            </p>
-          </div>
-
-          {/* Active Premium */}
-          <div className="relative rounded-3xl p-[2px] bg-gradient-to-br from-green-400 via-emerald-500 to-green-700 shadow-[0_20px_80px_rgba(0,255,140,0.25)]">
-
-            <div className="bg-neutral-950 rounded-3xl p-8">
-
-              <div className="flex justify-center mb-6">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-green-500/10 border border-green-500/30">
-                  <span className="text-3xl text-green-400">
-                    ✓
-                  </span>
-                </div>
-              </div>
-
-              <div className="text-center">
-
-                <div className="inline-flex items-center rounded-full bg-green-500/10 border border-green-500/20 px-4 py-1 text-xs font-semibold text-green-400 mb-4">
-                  ACTIVE
-                </div>
-
-                <h2 className="text-2xl font-bold">
-                  {subscription.plan.name}
-                </h2>
-
-                <p className="text-neutral-400 mt-3">
-                  Your Milify Premium subscription
-                  is active.
-                </p>
-
-              </div>
-
-              <div className="mt-8 space-y-3 text-sm">
-
-                <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
-                  <span className="text-neutral-500">
-                    Status
-                  </span>
-
-                  <span className="text-green-400 font-medium">
-                    Active
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
-                  <span className="text-neutral-500">
-                    Started
-                  </span>
-
-                  <span>
-                    {new Date(
-                      subscription.started_at
-                    ).toLocaleDateString()}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <span className="text-neutral-500">
-                    Expires
-                  </span>
-
-                  <span>
-                    {new Date(
-                      subscription.expires_at
-                    ).toLocaleDateString()}
-                  </span>
-                </div>
-
-              </div>
-
-              <div className="mt-8 rounded-2xl bg-green-500/5 border border-green-500/10 p-5">
-
-                <p className="text-sm font-semibold text-green-400 mb-3">
-                  Premium benefits
-                </p>
-
-                <ul className="space-y-2 text-sm text-neutral-300">
-                  <li>
-                    ✓ Ad-free listening
-                  </li>
-
-                  <li>
-                    ✓ Unlimited access to all songs
-                  </li>
-
-                  <li>
-                    ✓ Higher audio quality
-                  </li>
-
-                  <li>
-                    ✓ Skip songs without limitations
-                  </li>
-
-                  <li>
-                    ✓ Access to premium features
-                  </li>
-
-                  <li>
-                    ✓ Support independent artists
-                  </li>
-                </ul>
-
-              </div>
-
-            </div>
-          </div>
-
-        </div>
-      </main>
-    );
-  }
-
-  // --------------------------------
-  // No active subscription
-  // --------------------------------
-
-  return (
-    <main
-      lang="en-US"
-      dir="ltr"
-      className="min-h-screen text-white px-6 py-24 pb-30"
-    >
-      <div className="max-w-xl mx-auto">
-
-        {/* Header */}
-
-        <div className="text-center mb-14">
-
-          <h1 className="text-4xl font-extrabold tracking-tight">
-            Milify Premium
-          </h1>
-
-          <p className="text-neutral-400 mt-4">
-            Better music. Better experience.
-          </p>
-
-        </div>
-
-        <div className="space-y-8">
-
-          {/* Premium */}
-
-          <div className="relative rounded-3xl p-[2px] bg-gradient-to-br from-green-400 via-emerald-500 to-green-700 shadow-[0_20px_80px_rgba(0,255,140,0.25)]">
-
-            <div className="bg-neutral-950 rounded-3xl p-8">
-
-              <div className="absolute -top-3 left-6 bg-green-500 text-black text-xs font-bold px-4 py-1 rounded-full">
-                PREMIUM
-              </div>
-
-              <h2 className="text-xl font-semibold">
-                {premiumPlan?.name ||
-                  "Milify Premium"}
-              </h2>
-
-              <p className="text-3xl font-bold mt-3">
-                {premiumPlan
-                  ? `$${premiumPlan.price}`
-                  : "$5"}
-              </p>
-
-              <p className="text-neutral-500 text-sm mt-1">
-                Better music. Better experience.
-              </p>
-
-              <ul className="mt-6 space-y-3 text-sm">
-
-                <li>
-                  ✓ Ad-free listening
-                </li>
-
-                <li>
-                  ✓ Unlimited access to all songs
-                </li>
-
-                <li>
-                  ✓ Higher audio quality
-                </li>
-
-                <li>
-                  ✓ Enhanced listening experience
-                </li>
-
-                <li>
-                  ✓ Skip songs without limitations
-                </li>
-
-                <li>
-                  ✓ Access to premium features
-                </li>
-
-                <li>
-                  ✓ Support independent artists
-                </li>
-
-              </ul>
-
-              <button
-                type="button"
-                onClick={handlePurchase}
-                disabled={
-                  isPurchasing ||
-                  !premiumPlan
-                }
-                className="mt-8 flex w-full items-center justify-center gap-2 text-center bg-green-500 text-black font-semibold py-3 rounded-full hover:bg-green-400 transition shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-
-                {isPurchasing ? (
-                  <>
-                    <Loader2
-                      size={18}
-                      className="animate-spin"
-                    />
-
-                    Processing...
-                  </>
-                ) : (
-                  "Get Premium"
-                )}
-
-              </button>
-
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </main>
-  );
-};
-
-export default Trackpacks;
+      </article>)}
+      {gateway.isError && <button onClick={() => gateway.refetch()}>تلاش دوباره برای بررسی درگاه</button>}
+      {gateway.data?.enabled === false && <p>درگاه بانکی در دسترس نیست.</p>}
+      {message && <p role="status">{message}</p>}
+    </div>
+  </main>;
+}

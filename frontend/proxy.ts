@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isPaymentId, paymentResultHref } from "@/utils/paymentReturn";
 
 function parseJwt(token: string) {
   try {
@@ -16,6 +17,7 @@ export async function proxy(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
 
+  if (pathname === "/browse/trackpacks") return NextResponse.next();
   const isLoginPage = pathname.startsWith("/auth/login");
 
   // اگر لاگین نیست و صفحه لاگین هست، اجازه بده
@@ -114,7 +116,7 @@ export async function proxy(request: NextRequest) {
       response.cookies.set("access", data.access, {
         path: "/",
         sameSite: "lax",
-        httpOnly: true,
+        httpOnly: false,
         secure: process.env.NODE_ENV === "production",
       });
 
@@ -123,7 +125,7 @@ export async function proxy(request: NextRequest) {
         response.cookies.set("refresh", data.refresh, {
           path: "/",
           sameSite: "lax",
-          httpOnly: true,
+          httpOnly: false,
           secure: process.env.NODE_ENV === "production",
         });
       }
@@ -147,7 +149,7 @@ export async function proxy(request: NextRequest) {
   // اگر لاگین کرده و وارد login شد
   if (access && isLoginPage) {
     return NextResponse.redirect(
-      new URL("/browse", request.url)
+      new URL(isPaymentId(request.nextUrl.searchParams.get("returnToPayment")) ? paymentResultHref(request.nextUrl.searchParams.get("returnToPayment")) : "/browse", request.url)
     );
   }
 
@@ -161,20 +163,13 @@ export const config = {
     "/browse/:path*",
     "/search/:path*",
     "/library/:path*",
-    "/playlists",
-    "/liked-songs",
     "/explore/:path*",
-    "/shorts",
-    "/recently-played",
     // "/artist/:path*",
     "/popular-albums/:path*",
     "/fresh-track/:path*",
     "/trending/:path*",
     "/settings/:path*",
     "/profile/:path*",
-    "/wallet",
-    "/ads/manage",
-    "/artist-dashboard/:path*",
     "/beats/:path*",
     "/notifications/:path*",
     "/producers/:path*",

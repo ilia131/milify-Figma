@@ -49,6 +49,15 @@ export const notificationsApi = apiSlice.injectEndpoints({
       invalidatesTags: ["Notifications"],
     }),
 
+    getPushConfiguration: builder.query<{
+      enabled: boolean;
+      public_key: string | null;
+      subscriptions: { id: number; endpoint: string }[];
+    }, void>({
+      query: () => "/permissions/push-subscriptions/",
+      providesTags: ["Notifications"],
+    }),
+
     subscribeToPush: builder.mutation<
       unknown,
       PushSubscriptionPayload
@@ -58,6 +67,7 @@ export const notificationsApi = apiSlice.injectEndpoints({
         method: "POST",
         body,
       }),
+      invalidatesTags: ["Notifications"],
     }),
 
     deletePushSubscription: builder.mutation<void, number>({
@@ -65,6 +75,7 @@ export const notificationsApi = apiSlice.injectEndpoints({
         url: `/permissions/push-subscriptions/${id}/`,
         method: "DELETE",
       }),
+      invalidatesTags: ["Notifications"],
     }),
   }),
 
@@ -76,6 +87,7 @@ export const {
   useMarkNotificationReadMutation,
   useMarkAllNotificationsReadMutation,
   useDeleteNotificationMutation,
+  useGetPushConfigurationQuery,
   useSubscribeToPushMutation,
   useDeletePushSubscriptionMutation,
 } = notificationsApi;

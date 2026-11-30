@@ -1,6 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
+  const origin = request.headers.get("origin");
+  const expectedOrigin = process.env.NEXT_PUBLIC_SITE_URL;
+  const expectedProtocol = request.headers.get("x-forwarded-proto") === "https" ? "https:" : request.nextUrl.protocol;
+  const host = request.headers.get("host") ?? request.nextUrl.host;
+  const allowed = expectedOrigin?.replace(/\/$/, "") ?? `${expectedProtocol}//${host}`;
+  if (origin && origin !== allowed) {
+    return NextResponse.json({ detail: "Invalid origin." }, { status: 403 });
+  }
+
   try {
     const body = await request.json().catch(() => ({}));
 
@@ -58,9 +67,8 @@ export async function POST(request: NextRequest) {
 
     const isProduction = process.env.NODE_ENV === "production";
 
-    const response = NextResponse.json({
-      access: data.access,
-      refresh: newRefresh,
+    const response = NextResponse.json({ access: data.access, refresh: newRefresh }, {
+      headers: { "Cache-Control": "no-store" },
     });
 
     const cookieOptions = {

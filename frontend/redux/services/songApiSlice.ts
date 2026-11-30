@@ -47,7 +47,7 @@ export const songApiSlice = apiSlice.injectEndpoints({
       query: () => "/recently-played/",
     }),
 
-    getForYou: builder.query({
+    getForYou: builder.query<Song[], void>({
       query: () => "/recommendations/for-you/",
     }),
 

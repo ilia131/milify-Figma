@@ -16,7 +16,6 @@ import {
 import { useGetMyProfileQuery } from "@/redux/services/profileApiSlice";
 import { useGetNotificationsQuery } from "@/redux/services/notificationsApi";
 
-
 export default function ProfilePage() {
   const {
     data: profile,
@@ -91,7 +90,7 @@ export default function ProfilePage() {
   return (
     <main
       dir="rtl"
-      className={`min-h-screen bg-[#0b0b0b] px-4 pb-28 pt-5 text-white font-[var(--font-vazirmatn)]`}
+      className={`min-h-screen bg-[#0b0b0b] px-4 pb-28 pt-5 text-white `}
     >
       <div className="mx-auto w-full max-w-[440px]">
 
@@ -514,7 +513,7 @@ export default function ProfilePage() {
 
           <div className="mb-3 px-1">
             <h3 className="text-sm font-semibold">
-              <Link href="/wallet">کیف پول</Link>
+              کیف پول
             </h3>
           </div>
 

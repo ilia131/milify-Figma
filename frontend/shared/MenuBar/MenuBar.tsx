@@ -49,6 +49,9 @@ const menuItems = [
 ];
 
 const accountItems = [
+  { icon: User, title: "اشتراک میلی‌فای", href: "/subscription" },
+  { icon: User, title: "کیف پول", href: "/wallet" },
+  { icon: User, title: "تاریخچهٔ پخش", href: "/recently-played" },
   {
     icon: User,
     title: "پروفایل",
@@ -124,7 +127,7 @@ const MenuBar = ({
       {/* ================= MENU ================= */}
       <aside
   className={`
-    font-[var(--font-vazirmatn)]
+
 
     fixed
     top-0

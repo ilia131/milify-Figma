@@ -16,8 +16,8 @@ import {
 } from "@/redux/services/artistApislice";
 
 import {
-  setQueue,
-  stopPlayback,
+  playNext,
+  playPrev,
 } from "@/redux/features/playerSlice";
 
 import {
@@ -88,8 +88,7 @@ export const useAudioPlayer = () => {
     currentIndex,
     isPlaying,
     volume,
-    shuffle,
-    repeatOne,
+    repeatTrack,
   } = useAppSelector(
     (state) => state.player
   );
@@ -269,6 +268,10 @@ export const useAudioPlayer = () => {
     };
   }, []);
 
+
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.loop = repeatTrack;
+  }, [repeatTrack]);
 
   /*
    * --------------------------------------------------
@@ -452,23 +455,6 @@ export const useAudioPlayer = () => {
    * --------------------------------------------------
    */
 
-  const nextQueueIndex = useCallback(() => {
-    if (queue.length <= 1) return 0;
-    const offset = shuffle ? 1 + Math.floor(Math.random() * (queue.length - 1)) : 1;
-    return (currentIndex + offset) % queue.length;
-  }, [queue.length, currentIndex, shuffle]);
-
-  const restartCurrentSong = useCallback(async () => {
-    const audio = audioRef.current;
-    if (!audio?.getAttribute("src")) return;
-    audio.currentTime = 0;
-    try {
-      await audio.play();
-    } catch (error) {
-      console.error("Could not replay the track:", error);
-    }
-  }, []);
-
   const handleSongEnded = useCallback(async () => {
     listenTracker.onSongEnd();
   
@@ -502,15 +488,9 @@ export const useAudioPlayer = () => {
      * تا اولین آهنگ باز پیدا شود.
      */
   
-    if (repeatOne) {
-      await restartCurrentSong();
-      return;
-    }
-    if (queue.length === 1) {
-      dispatch(stopPlayback());
-      return;
-    }
-    const nextIndex = nextQueueIndex();
+    const nextIndex =
+      (currentIndex + 1) % queue.length;
+
     const playableIndex =
       await findPlayableSongIndex(
         nextIndex,
@@ -543,9 +523,7 @@ export const useAudioPlayer = () => {
   
   }, [
     queue,
-    nextQueueIndex,
-    repeatOne,
-    restartCurrentSong,
+    currentIndex,
     listenTracker,
     advertisementController,
     playerAds,
@@ -672,8 +650,10 @@ export const useAudioPlayer = () => {
     }
   
   
-    if (!queue.length) return;
-    const nextIndex = nextQueueIndex();
+    const nextIndex =
+      (currentIndex + 1) % queue.length;
+
+
     const playableIndex =
       await findPlayableSongIndex(
         nextIndex,
@@ -695,7 +675,7 @@ export const useAudioPlayer = () => {
   
   },[
     queue,
-    nextQueueIndex,
+    currentIndex,
     handleSkipAd,
     findPlayableSongIndex,
     dispatch
@@ -805,16 +785,9 @@ export const useAudioPlayer = () => {
         return;
       }
 
-      if (repeatOne) {
-        await restartCurrentSong();
-        return;
-      }
-      if (queue.length === 1) {
-        dispatch(stopPlayback());
-        return;
-      }
-
-      const nextIndex = nextQueueIndex();
+      const nextIndex =
+        (currentIndex + 1) %
+        queue.length;
 
       const playableIndex =
         await findPlayableSongIndex(
@@ -848,16 +821,36 @@ export const useAudioPlayer = () => {
      * --------------------------------------------------
      */
 
-    if ((action === "next" || action === "previous") && queue.length) {
-      const startIndex = action === "next"
-        ? nextQueueIndex()
-        : (currentIndex - 1 + queue.length) % queue.length;
-      const playable = await findPlayableSongIndex(startIndex, action);
-      if (playable !== null) dispatch(setQueue({ songs: queue, startIndex: playable }));
+    if (
+      action === "next"
+    ) {
+      dispatch(
+        playNext()
+      );
+
+      return;
+    }
+
+    /*
+     * --------------------------------------------------
+     * Previous
+     * --------------------------------------------------
+     */
+
+    if (
+      action === "previous"
+    ) {
+      dispatch(
+        playPrev()
+      );
+
+      return;
     }
   }, [
-    queue, currentIndex, nextQueueIndex, repeatOne, restartCurrentSong,
-    findPlayableSongIndex, dispatch,
+    queue,
+    currentIndex,
+    findPlayableSongIndex,
+    dispatch,
   ]);
 
   /*

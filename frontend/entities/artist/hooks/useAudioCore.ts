@@ -9,6 +9,7 @@ import {
 
 import {
   useGetSongSubscriptionAccessQuery,
+  useGetSongPlayerQuery,
 } from "@/redux/services/artistApislice";
 
 export function useAudioCore(
@@ -17,51 +18,196 @@ export function useAudioCore(
   isPlaying: boolean,
   volume: number
 ) {
+  /*
+   * --------------------------------------------------
+   * Subscription Access
+   * --------------------------------------------------
+   */
+
   const {
     currentData: access,
     isLoading: accessLoading,
     isFetching: accessFetching,
-  } = useGetSongSubscriptionAccessQuery(song?.unique_id ?? "", {
-    skip: !song?.unique_id || !song.is_subscription_only,
+  } = useGetSongSubscriptionAccessQuery(
+    song?.unique_id ?? "",
+    {
+      skip:
+        !song?.unique_id ||
+        !song.is_subscription_only,
+    }
+  );
+
+  /*
+   * --------------------------------------------------
+   * Can Play
+   * --------------------------------------------------
+   */
+
+  const canPlay =
+    !song?.is_subscription_only ||
+    access?.can_play === true;
+
+  const protectedTrack = useGetSongPlayerQuery(song?.unique_id ?? "", {
+    skip: !song?.unique_id || !song.is_subscription_only || !canPlay,
     refetchOnMountOrArgChange: true,
   });
-
-  const source = song?.is_subscription_only
-    ? access?.can_play && !accessFetching
-      ? access.track_url
-      : null
+  const trackUrl = song?.is_subscription_only
+    ? protectedTrack.currentData?.track_url
     : song?.track_url;
-  const canPlay = Boolean(source);
+
+  /*
+   * --------------------------------------------------
+   * Load / Change Song
+   * --------------------------------------------------
+   */
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio) return;
 
-    if (!source) {
-      audio.pause();
-      if (audio.hasAttribute("src")) {
-        audio.removeAttribute("src");
-        audio.load();
-      }
+    if (!audio || !song) {
       return;
     }
 
-    if (audio.getAttribute("src") !== source) {
+    /*
+     * Subscription song:
+     * هنوز access مشخص نشده
+     */
+
+    if (
+      song.is_subscription_only &&
+      (accessLoading || accessFetching)
+    ) {
       audio.pause();
-      audio.src = source;
+      audio.removeAttribute("src");
+      audio.load();
+
+      return;
+    }
+
+    /*
+     * Subscription song:
+     * کاربر دسترسی ندارد
+     */
+
+    if (!canPlay || !trackUrl) {
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+
+      return;
+    }
+
+    /*
+     * ------------------------------------------------
+     * Load New Song
+     * ------------------------------------------------
+     */
+
+    const currentSrc = audio.src;
+    const nextSrc = new URL(trackUrl, window.location.origin).href;
+
+    /*
+     * اگر آهنگ واقعاً عوض شده
+     */
+
+    if (currentSrc !== nextSrc) {
+      audio.pause();
+
+      audio.src = nextSrc;
+
       audio.load();
     }
 
+    /*
+     * ------------------------------------------------
+     * Auto Play
+     * ------------------------------------------------
+     *
+     * اگر Player قبل از تغییر آهنگ در حالت Play بوده،
+     * آهنگ جدید هم باید بلافاصله Play شود.
+     */
+
     if (isPlaying) {
-      audio.play()?.catch((error: unknown) => {
-        if (!(error instanceof DOMException && error.name === "AbortError")) {
-          console.error("Audio play failed:", error);
-        }
-      });
-    } else {
-      audio.pause();
+      const playPromise = audio.play();
+
+if (playPromise !== undefined) {
+  playPromise.catch((error: unknown) => {
+    if (
+      error instanceof DOMException &&
+      error.name === "AbortError"
+    ) {
+      return;
     }
-  }, [audioRef, source, isPlaying]);
+
+    console.error(
+      "Audio play failed:",
+      error
+    );
+  });
+}
+    }
+  }, [
+    audioRef,
+    song?.unique_id,
+    trackUrl,
+    song?.is_subscription_only,
+    isPlaying,
+    canPlay,
+    accessLoading,
+    accessFetching,
+  ]);
+
+  /*
+   * --------------------------------------------------
+   * Play / Pause
+   * --------------------------------------------------
+   */
+
+  useEffect(() => {
+    const audio = audioRef.current;
+
+    if (!audio) {
+      return;
+    }
+
+    /*
+     * آهنگ subscription-only بدون دسترسی
+     */
+
+    if (!canPlay) {
+      audio.pause();
+      return;
+    }
+
+    /*
+     * Play
+     */
+
+    if (isPlaying) {
+      const playPromise = audio.play();
+
+      if (playPromise !== undefined) {
+        playPromise.catch((error) => {
+          console.error(
+            "Play failed:",
+            error
+          );
+        });
+      }
+
+      return;
+    }
+
+    /*
+     * Pause
+     */
+
+    audio.pause();
+  }, [
+    audioRef,
+    isPlaying,
+    canPlay,
+  ]);
 
   /*
    * --------------------------------------------------

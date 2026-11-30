@@ -5,6 +5,7 @@ import RootClientLayout from "./RootClientLayout";
 import Provider from "@/redux/Provider";
 import PWARegister from "./pwa-register";
 import "./globals.css";
+import Setup from "@/utils/authsetup/Setup";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 import { ToastProvider } from "@/components/ToastProvider/ToastProvider";
 import NavigationLoadingProvider from "@/components/NavigationLoadingProvider/NavigationLoadingProvider";
@@ -15,8 +16,6 @@ import NavigationLoadingProvider from "@/components/NavigationLoadingProvider/Na
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: "cover",
   themeColor: "#121212",
 };
@@ -172,6 +171,12 @@ const inter = localFont({
    PERSIAN FONT
 ========================================================= */
 
+const vazirmatn = localFont({
+  src: "../public/fonts/vazirmatn-arabic-wght-normal.woff2",
+  weight: "100 900",
+  variable: "--font-vazirmatn",
+  display: "swap",
+});
 
 /* =========================================================
    ROOT LAYOUT
@@ -185,7 +190,8 @@ export default function RootLayout({
   return (
     <html
       lang="fa"
-      className={inter.variable}
+      dir="rtl"
+      className={`${inter.variable} ${vazirmatn.variable}`}
     >
       <body className="font-[var(--font-vazirmatn)]">
       <NavigationLoadingProvider>
@@ -193,6 +199,7 @@ export default function RootLayout({
     <LanguageProvider>
       <Provider>
         <PWARegister />
+        <Setup />
 
         <RootClientLayout>
           {children}

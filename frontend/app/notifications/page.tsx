@@ -1,4 +1,5 @@
 "use client";
+import PushPreferences from "./PushPreferences";
 
 import {
   Bell,
@@ -306,6 +307,7 @@ export default function NotificationsPage() {
 
   </div>
 </header>
+        <PushPreferences />
         {/* Empty */}
         {notifications.length === 0 && (
           <div className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-b from-white/[0.05] to-white/[0.015] px-6 py-20 text-center">

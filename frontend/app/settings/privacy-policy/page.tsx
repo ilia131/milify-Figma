@@ -16,7 +16,6 @@ import {
   Wallet,
 } from "lucide-react";
 
-
 const sections = [
   {
     icon: Shield,
@@ -60,7 +59,7 @@ export default function PrivacyPolicyPage() {
   return (
     <main
       dir="rtl"
-      className={`font-[var(--font-vazirmatn)] min-h-screen overflow-hidden bg-[#070707] px-4 pb-28 pt-4 text-white`}
+      className={` min-h-screen overflow-hidden bg-[#070707] px-4 pb-28 pt-4 text-white`}
     >
       <div className="mx-auto w-full max-w-[440px]">
         {/* HEADER */}

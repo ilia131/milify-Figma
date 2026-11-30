@@ -12,9 +12,8 @@ import {
 
 import {
   togglePlay,
-  setVolume,
-  toggleRepeatOne,
-  toggleShuffle,
+  reorderUpcoming,
+  toggleRepeatTrack,
 } from "@/redux/features/playerSlice";
 
 const MpPlayerButtons = ({
@@ -30,9 +29,8 @@ const MpPlayerButtons = ({
   const {
     isPlaying,
     queue,
-    shuffle,
-    repeatOne,
-    volume,
+    currentIndex,
+    repeatTrack,
   } = useAppSelector(
     (state) => state.player
   );
@@ -40,19 +38,25 @@ const MpPlayerButtons = ({
   const disabled =
     queue.length === 0;
 
+  function shuffleUpcoming() {
+    const tracks = queue.slice(currentIndex + 1);
+    for (let index = tracks.length - 1; index > 0; index--) {
+      const target = Math.floor(Math.random() * (index + 1));
+      [tracks[index], tracks[target]] = [tracks[target], tracks[index]];
+    }
+    dispatch(reorderUpcoming(tracks));
+  }
+
   return (
-    <div>
     <div className="flex justify-between mt-2 mx-1 items-center">
 
       {/* Shuffle */}
       <button
         className="text-white"
-        title="shuffle"
-        aria-label="Shuffle"
-        aria-pressed={shuffle}
-        onClick={() => dispatch(toggleShuffle())}
+        aria-label="ترتیب تصادفی آهنگ‌های بعدی"
+        onClick={shuffleUpcoming}
         type="button"
-        disabled={disabled}
+        disabled={queue.length - currentIndex < 3}
       >
         <Shuffle />
       </button>
@@ -88,27 +92,18 @@ const MpPlayerButtons = ({
         <NextButtonIcon />
       </button>
 
+      {/* Timer */}
       <button
         type="button"
-        aria-label="Repeat current track"
-        aria-pressed={repeatOne}
-        onClick={() => dispatch(toggleRepeatOne())}
+        aria-label="تکرار آهنگ"
+        aria-pressed={repeatTrack}
+        onClick={() => dispatch(toggleRepeatTrack())}
+        disabled={disabled}
+        className={repeatTrack ? "text-green-400" : "text-white"}
       >
-        <Repeat1 size={20} />
+        <Repeat1 />
       </button>
-    </div>
-    <label className="mt-2 flex items-center gap-2 text-xs">
-      صدا
-      <input
-        aria-label="Volume"
-        type="range"
-        min="0"
-        max="1"
-        step="0.01"
-        value={volume}
-        onChange={(event) => dispatch(setVolume(event.currentTarget.valueAsNumber))}
-      />
-    </label>
+
     </div>
   );
 };

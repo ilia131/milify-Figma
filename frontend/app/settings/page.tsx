@@ -20,7 +20,6 @@ import {
   Trash2,
 } from "lucide-react";
 
-
 const settingItems = [
   {
     icon: UserRound,
@@ -78,7 +77,7 @@ const [logoutRequest, { isLoading: isLoggingOut }] =
   return (
     <main
       dir="rtl"
-      className={`font-[var(--font-vazirmatn)] min-h-screen bg-[#0b0b0b] px-4 pb-28 pt-5 text-white`}
+      className={` min-h-screen bg-[#0b0b0b] px-4 pb-28 pt-5 text-white`}
     >
       <div className="mx-auto w-full max-w-[440px]">
 

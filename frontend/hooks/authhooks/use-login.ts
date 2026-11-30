@@ -2,6 +2,7 @@ import { useAppDispatch } from "@/redux/hook";
 import { useLoginMutation } from "@/redux/services/authApiSlice";
 import { setAuth } from "@/redux/features/authSlice";
 import useSpotifyRouter from "./useSpotifyRouter";
+import { paymentResultHref } from "@/utils/paymentReturn";
 import { useToast } from "@/components/ToastProvider/ToastProvider";
 
 interface LoginFormData {
@@ -61,7 +62,8 @@ export default function useLogin() {
       // Spotify Router
       // -------------------------
 
-      replace("/browse");
+      const returnToPayment = new URLSearchParams(window.location.search).get("returnToPayment");
+      replace(returnToPayment ? paymentResultHref(returnToPayment) : "/browse");
 
     } catch (err: unknown) {
       let errorMsg = "Login failed";

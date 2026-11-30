@@ -49,7 +49,7 @@ export default function useSpotifyRouter() {
         setTimeout(() => {
           if (
             typeof window !== "undefined" &&
-            window.location.pathname !== href
+            window.location.href !== new URL(href, window.location.origin).href
           ) {
             window.location.replace(href);
           }

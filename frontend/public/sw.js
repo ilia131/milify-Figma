@@ -26,37 +26,45 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  event.respondWith(
-    fetch(event.request).catch(() => caches.match("/offline"))
-  );
+  if (event.request.mode === "navigate" && event.request.method === "GET") {
+    event.respondWith(fetch(event.request).catch(() => caches.match("/offline")));
+  }
 });
 
-self.addEventListener("notificationclick", function (event) {
-    event.notification.close();
+function notificationUrl(value) {
+  try {
+    const url = new URL(value || "/", self.location.origin);
+    if (url.origin === self.location.origin) return url.href;
+  } catch {
+    // Invalid links fall back to the home page.
+  }
+  return self.location.origin + "/";
+}
 
-    const url = event.notification.data?.url || "/";
-
-    event.waitUntil(
-        clients.matchAll({
-            type: "window",
-            includeUncontrolled: true,
-        }).then(function (clientList) {
-
-            for (const client of clientList) {
-
-                if ("focus" in client) {
-                    client.navigate(url);
-                    return client.focus();
-                }
-            }
-
-            if (clients.openWindow) {
-                return clients.openWindow(url);
-            }
-        })
-    );
+self.addEventListener("push", (event) => {
+  let data;
+  try {
+    data = event.data?.json();
+  } catch {
+    return;
+  }
+  if (!data || typeof data.title !== "string") return;
+  event.waitUntil(Promise.all([
+    self.registration.showNotification(data.title, {
+      body: typeof data.message === "string" ? data.message : "",
+      data: { url: notificationUrl(data.url) },
+    }),
+    self.clients.matchAll({ type: "window" }).then(clients => {
+      for (const client of clients) client.postMessage({ type: "MILIFY_NOTIFICATION_RECEIVED" });
+    }),
+  ]));
 });
 
-
-
-
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = notificationUrl(event.notification.data?.url);
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async clients => {
+    const existing = clients.find(client => client.url === url);
+    return existing ? existing.focus() : self.clients.openWindow(url);
+  }));
+});

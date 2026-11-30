@@ -31,7 +31,7 @@ const Music = () => {
   const {
     data: ForYou,
     isLoading: forYouLoading,
-  } = useGetForYouQuery(0);
+  } = useGetForYouQuery();
 
   const {
     data: categories,

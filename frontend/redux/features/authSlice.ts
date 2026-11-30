@@ -59,6 +59,10 @@ const authSlice = createSlice({
       clearAuthStorage();
     },
 
+    restoreCookieSession: (state) => {
+      state.isAuthenticated = true;
+    },
+
     finishInitialLoad: (state) => {
       state.initialLoadFinished = true;
     },
@@ -69,6 +73,7 @@ export const {
   setAuth,
   logout,
   finishInitialLoad,
+  restoreCookieSession,
 } = authSlice.actions;
 
 export default authSlice.reducer;

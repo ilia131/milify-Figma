@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-import { useAppSelector } from "@/redux/hook";
+import { setVolume } from "@/redux/features/playerSlice";
+import { useAppDispatch, useAppSelector } from "@/redux/hook";
 
 import CoverMusicPlayer from "./CoverMusicPlayer/CoverMusicPlayer";
 import MiniPlayer from "./MiniPlayer";
@@ -17,6 +18,16 @@ import { useAudioPlayer } from "@/entities/artist/hooks/useAudioPlayer";
 import AudioAd from "@/components/player/AudioAd";
 
 const MusicPlayer = () => {
+  const dispatch = useAppDispatch();
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("milify:player-volume");
+      if (saved !== null && Number.isFinite(Number(saved))) dispatch(setVolume(Number(saved)));
+    } catch {
+      // Playback remains available when storage is disabled.
+    }
+  }, [dispatch]);
+
   const {
     isCoverOpen,
     openCover,
@@ -45,6 +56,7 @@ const MusicPlayer = () => {
     currentTime,
     duration,
     buffered,
+    volume,
     queue,
     currentIndex,
   } = useAppSelector(
@@ -80,6 +92,14 @@ const MusicPlayer = () => {
             onPrevious={handlePrevious}
             setIsOpenQueue={setIsOpenQueue}
           />
+          <label className="fixed bottom-4 start-4 z-[100] flex items-center gap-2 rounded-xl bg-neutral-900 px-3 py-2 text-white">
+            <span className="sr-only">صدای پخش</span>
+            <input type="range" min={0} max={1} step={0.01} value={volume} onChange={event => {
+              const value = event.currentTarget.valueAsNumber;
+              dispatch(setVolume(value));
+              try { localStorage.setItem("milify:player-volume", String(value)); } catch {}
+            }} />
+          </label>
         </div>
       )}
 

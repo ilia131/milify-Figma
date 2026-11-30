@@ -32,8 +32,7 @@ type PlayerState = {
   currentIndex: number;
   isPlaying: boolean;
   volume: number;
-  shuffle: boolean;
-  repeatOne: boolean;
+  repeatTrack: boolean;
   mediaType: "music" | "video" | null;
   
   progress: number;
@@ -50,8 +49,7 @@ const initialState: PlayerState = {
   currentIndex: 0,
   isPlaying: false,
   volume: 0.8,
-  shuffle: false,
-  repeatOne: false,
+  repeatTrack: false,
   currentSong: null,
   color: "rgb(60,60,60)",
   darkColor: "rgb(30,30,30)",
@@ -84,11 +82,17 @@ const playerSlice = createSlice({
       state.isPlaying = false;
     },
 
-    togglePlay: (state) => {
-      state.isPlaying = !state.isPlaying;
+    reorderUpcoming: (state, action: PayloadAction<Song[]>) => {
+      state.queue.splice(state.currentIndex + 1, state.queue.length, ...action.payload);
+    },
+    toggleRepeatTrack: (state) => {
+      state.repeatTrack = !state.repeatTrack;
     },
     stopPlayback: (state) => {
       state.isPlaying = false;
+    },
+    togglePlay: (state) => {
+      state.isPlaying = !state.isPlaying;
     },
     setPlayerColor: (state, action) => {
       state.color = action.payload.color
@@ -112,14 +116,8 @@ const playerSlice = createSlice({
       state.isPlaying = true;
     },
 
-    toggleShuffle: (state) => {
-      state.shuffle = !state.shuffle;
-    },
-    toggleRepeatOne: (state) => {
-      state.repeatOne = !state.repeatOne;
-    },
     setVolume: (state, action: PayloadAction<number>) => {
-      state.volume = action.payload;
+      if (Number.isFinite(action.payload)) state.volume = Math.min(1, Math.max(0, action.payload));
     },
 
     setTimeData: (
@@ -154,11 +152,11 @@ export const {
   setQueue,
   togglePlay,
   stopPlayback,
+  reorderUpcoming,
+  toggleRepeatTrack,
   playNext,
   playPrev,
   setVolume,
-  toggleShuffle,
-  toggleRepeatOne,
   setTimeData,
   setPlayerColor,
   setVideoPlaying,

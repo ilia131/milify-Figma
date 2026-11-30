@@ -16,7 +16,7 @@ interface RefreshResponse {
 const mutex = new Mutex();
 
 const baseQuery = fetchBaseQuery({
-  baseUrl: `${process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "")}/api/`,
+  baseUrl: `${(process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "")}/api/`,
   credentials: "include",
 
   prepareHeaders: (headers, { getState }) => {
@@ -36,51 +36,22 @@ const baseQuery = fetchBaseQuery({
   },
 });
 
-function clearStoredTokens() {
-  if (typeof window !== "undefined") {
-    localStorage.removeItem("access");
-    localStorage.removeItem("refresh");
-  }
-}
+type RefreshOutcome = { tokens: RefreshResponse } | { rejected: boolean };
 
-async function refreshTokens(): Promise<RefreshResponse | null> {
-  if (typeof window === "undefined") {
-    return null;
-  }
-
+async function refreshTokens(): Promise<RefreshOutcome> {
+  if (typeof window === "undefined") return { rejected: false };
   const refresh = localStorage.getItem("refresh");
-
-  if (!refresh) {
-    return null;
-  }
-
   const response = await fetch("/api/auth/refresh", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { "Content-Type": "application/json" },
     credentials: "same-origin",
     cache: "no-store",
     body: JSON.stringify({ refresh }),
   });
-
-  if (!response.ok) {
-    return null;
-  }
-
+  if (!response.ok) return { rejected: response.status === 401 };
   const data = (await response.json()) as Partial<RefreshResponse>;
-
-  if (
-    typeof data.access !== "string" ||
-    typeof data.refresh !== "string"
-  ) {
-    return null;
-  }
-
-  return {
-    access: data.access,
-    refresh: data.refresh,
-  };
+  if (typeof data.access !== "string" || typeof data.refresh !== "string") return { rejected: false };
+  return { tokens: { access: data.access, refresh: data.refresh } };
 }
 
 const baseQueryWithReauth: BaseQueryFn<
@@ -89,49 +60,33 @@ const baseQueryWithReauth: BaseQueryFn<
   FetchBaseQueryError
 > = async (args, api, extraOptions) => {
   await mutex.waitForUnlock();
-
+  const startingToken = (api.getState() as RootState).auth.accessToken;
   let result = await baseQuery(args, api, extraOptions);
+  const path = (typeof args === "string" ? args : args.url).replace(/^\//, "");
+  if (result.error?.status !== 401 || /^(jwt\/|google\/login\/|logout\/)/.test(path)) return result;
 
-  if (result.error?.status !== 401) {
-    return result;
-  }
-
-  if (!mutex.isLocked()) {
-    const release = await mutex.acquire();
-
-    try {
-      const tokens = await refreshTokens();
-
-      if (!tokens) {
-        clearStoredTokens();
-        api.dispatch(logout());
-        return result;
-      }
-
-      localStorage.setItem("access", tokens.access);
-      localStorage.setItem("refresh", tokens.refresh);
-
-      api.dispatch(
-        setAuth({
-          access: tokens.access,
-          refresh: tokens.refresh,
-        })
-      );
-
-      result = await baseQuery(args, api, extraOptions);
-    } catch (error) {
-      console.error("Token refresh failed:", error);
-
-      clearStoredTokens();
-      api.dispatch(logout());
-    } finally {
-      release();
-    }
-  } else {
+  if (mutex.isLocked()) {
     await mutex.waitForUnlock();
-    result = await baseQuery(args, api, extraOptions);
+    return baseQuery(args, api, extraOptions);
   }
 
+  const release = await mutex.acquire();
+  try {
+    if ((api.getState() as RootState).auth.accessToken !== startingToken) {
+      return baseQuery(args, api, extraOptions);
+    }
+    const outcome = await refreshTokens();
+    if ("tokens" in outcome) {
+      api.dispatch(setAuth(outcome.tokens));
+      result = await baseQuery(args, api, extraOptions);
+    } else if (outcome.rejected) {
+      api.dispatch(logout());
+    }
+  } catch {
+    // Keep the session through temporary connectivity failures.
+  } finally {
+    release();
+  }
   return result;
 };
 
@@ -146,6 +101,7 @@ export const apiSlice = createApi({
     "PlayerAds",
     "SubscriptionPlans",
     "MySubscription",
+    "Wallet",
     "ArtistSubscription",
     "SongSubscriptionAccess",
     "UserProfile",
